@@ -1,7 +1,7 @@
 # Component and layout catalog
 
 Use this catalog **before implementing a UI feature** to find an existing rsille
-component. It covers the public widget and layout constructors in **rsille 3.0.4**,
+component. It covers the public widget and layout constructors in **rsille 3.1.0**,
 plus `VirtualList::new`. Import `rsille::tui::prelude::*` for the constructors below.
 Names in constructor arguments describe the required input; they are not literal
 variables supplied by the framework. Add `::<Msg>` when message inference needs help.
@@ -23,8 +23,8 @@ framework checkout.
   progress, spinner. 文本、代码、日志、差异、进度。
 - [Containers and layout](#containers-and-layout): panels, dialogs, flex, grid,
   scrolling, splits, overlays, portals, floating windows. 布局、弹窗、滚动、浮窗。
-- [Graphics and motion](#graphics-and-motion): canvas, visual effects, transitions,
-  captured dragging. 绘图、动画、拖拽。
+- [Graphics and motion](#graphics-and-motion): Unicode canvas, RGB raster/Sixel,
+  Typst math, visual effects, transitions, captured dragging. 绘图、公式、动画、拖拽。
 - [Composition and missing names](#composition-and-missing-names): charts, toasts,
   custom controls, and helper types that do not draw themselves.
 
@@ -132,6 +132,8 @@ scroll viewport's clipping.
 | Need and entry point | Key configuration and boundaries | Example/source |
 | --- | --- | --- |
 | Graphics in layout: `canvas(draw_callback)` | Callback receives `&mut Canvas` and `CanvasContext`; `.encoding(...)`, `.viewport(...)`, `.on_pointer(...)`. Use world coordinates for encoding-independent plots. | [canvas][canvas] |
+| RGB pixels/Sixel: `raster_canvas(source)` | Owned `RasterCanvas` or `Arc<RasterCanvas>`; `.scale(...)`, `.background(...)`, `.fixed(columns, rows)`. Requires configured `RasterOutput` and real cell-pixel metrics. No character fallback. | [raster guide](graphics.md#embed-an-rgb-raster-with-sixel) |
+| Formula rendering: `rsille_typst::MathRenderer` | Separate `rsille-typst` dependency; render Typst math to a cached `RasterCanvas`, then use `raster_canvas`. Not a widget constructor or LaTeX parser. | [math guide](typst.md) |
 | Widget effects: `visual(child)` | Gradients, sweeps, masks, backdrop effects, `.animation(...)`, `.enter(...)`, `.exit(...)`; the child retains its input behavior. | [visual][visual] |
 | Layout/presence animation: `animate(child)` | `.layout(AnimationSpec)`, `.layout_transition(...)`, `.shared(id)`, `.enter(Timeline)`, `.exit(Timeline)`. Use stable keys for identity. | [animated source][animated-source] |
 | Captured pointer gestures: `drag_region(content)` | `.on_drag(...)` receives `DragEvent`; use for custom drag handles or draggable content, with cancellation handled explicitly. | [drag source][drag-source] |
@@ -148,7 +150,9 @@ component is missing. In this version there are no exported `slider`, `chart`,
 or `toast` widget constructors. Use these composition routes when they fit:
 
 - Charts: `canvas` plus `label` for axes/legends and `row`/`grid` for layout.
-  `progress_bar` is for one completion fraction, not a general chart.
+  Use `RasterCanvas`/`raster_canvas` for pixel plots on verified Sixel terminals;
+  `rsille-typst` can render equation labels. `progress_bar` is for one completion
+  fraction, not a general chart.
 - Notifications/toasts: store messages in `NotificationCenter` and render them
   with `panel`/`label` in an `overlay` or `portal` layer. The center stores data;
   it does not render a toast automatically.

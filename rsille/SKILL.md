@@ -1,12 +1,12 @@
 ---
 name: rsille
-description: Build, extend, debug, and test Rust terminal applications with the rsille framework, including widgets, layouts, keyboard and mouse input, background work, animation, and Canvas graphics. Use when the user asks to develop with rsille or the application already depends on rsille.
+description: Build, extend, debug, and test Rust terminal applications with the rsille framework, including widgets, layouts, keyboard and mouse input, background work, animation, Unicode Canvas graphics, RGB raster/Sixel output, and formula rendering with the rsille-typst extension. Use when the user asks to develop with rsille or the application already depends on rsille.
 ---
 
 # Develop with rsille
 
 Build applications against rsille's public Rust API. These instructions and the
-bundled starter target **rsille 3.0.4 (v3)**. Inspect the application's `Cargo.toml`
+bundled starter target **rsille 3.1.0 (v3)**. Inspect the application's `Cargo.toml`
 and lockfile first; preserve its dependency choices and verify differences when
 it uses another version.
 
@@ -15,14 +15,24 @@ it uses another version.
 | Application needs | Start with |
 | --- | --- |
 | Controls, forms, dashboards, editors, interactive tools | `rsille::tui::prelude::*` and `App` |
-| Graphics embedded beside controls | TUI `canvas(...)` and its viewport |
+| Unicode graphics embedded beside controls | TUI `canvas(...)` and its viewport |
+| Pixel graphics in a Sixel-capable terminal | `rsille::raster`, TUI `raster_canvas(...)`, and explicit `RasterOutput` |
+| Rendered equations or formula labels | `rsille-typst` extension → `RasterCanvas` → `raster_canvas(...)` |
 | A drawing or custom whole-scene renderer | `rsille::canvas` and `rsille::render::Builder` |
 
-Depend on `rsille = "3.0.4"` and use its public modules: `rsille::tui` for
-applications and widgets, `rsille::render` for rendering, and `rsille::canvas`
-for graphics. Use these module paths when adapting repository example imports.
-Default features are empty; add `features = ["syntax-highlighting"]` only when
-Syntect code highlighting is needed.
+Depend on `rsille = "3.1.0"` and use its public modules: `rsille::tui` for
+applications and widgets, `rsille::render` for rendering, `rsille::canvas` for
+Unicode graphics, and `rsille::raster` for RGB pixels. Use these module paths
+when adapting repository example imports. The `sixel` feature is enabled by
+default; use `default-features = false` for Unicode-only output without the
+encoder. Add `features = ["syntax-highlighting"]` when Syntect is needed.
+
+Raster presentation requires explicit capabilities and measured physical pixels
+per terminal cell; it has no automatic character fallback. Cell-size probing
+does not detect Sixel support. Read the graphics reference before configuring
+terminal output. For equations, use **rsille-typst 0.1.0**, an independently
+released part of the rsille ecosystem, not a core feature or built-in widget.
+Add it only when needed; the core does not pull in Typst.
 
 ## Discover components before implementing UI
 
@@ -81,8 +91,10 @@ runtime with the time driver enabled.
 
 - For widgets, layouts, identity, background tasks, subscriptions, input routing,
   and deterministic tests, read [references/application.md](references/application.md).
-- For canvas encodings, coordinate systems, world/pointer transforms, visual
-  effects, and direct rendering, read [references/graphics.md](references/graphics.md).
+- For Unicode encodings, RGB raster/Sixel setup, cell-pixel measurement, coordinate
+  systems, visual effects, and direct rendering, read [references/graphics.md](references/graphics.md).
+- For equations and mathematical labels, read [references/typst.md](references/typst.md)
+  to render Typst math through `rsille-typst` and compose it with raster widgets.
 
 Do not assume APIs from other TUI frameworks: composition uses
 `col().child(...)`, `row().child(...)`, and `panel().child(...)`; sizing methods
@@ -102,7 +114,7 @@ paths and inspect state, focus, and rendered cells. Use `ManualClock` and
 `ManualExecutor` for scheduled work; see the application reference. Exercise
 relevant narrow layouts and Unicode data. When a TTY is available, also check
 the actual interaction and terminal restoration. Headless checks do not prove
-that a particular terminal supports key releases, colors, or glyph widths;
+that a particular terminal supports Sixel, graphics erasure, key releases, colors, or glyph widths;
 report what was actually verified.
 
 ## Resolve unfamiliar APIs from source
@@ -120,6 +132,9 @@ are available through the catalog's upstream links or a repository checkout.
 Useful paths within the framework source:
 
 - `src/tui/prelude.rs`: public names and imports.
+- `src/render/raster/`, `src/tui/widgets/display/raster_canvas.rs`: raster APIs.
+- `examples/sixel_windows.rs`: configured Sixel output and headless checks.
+- `packages/rsille-typst/`: formula extension API, documentation, and demo.
 - `src/tui/widgets/mod.rs`, `src/tui/layout/mod.rs`: available widgets and layouts.
 - `src/tui/app.rs`, `src/tui/effect.rs`, `src/tui/subscription.rs`: lifecycle and work.
 - `src/tui/widgets/`, `src/tui/layout/`: widget-specific builders and sizing.

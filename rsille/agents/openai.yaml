@@ -1,4 +1,4 @@
 interface:
   display_name: "rsille Terminal Apps"
-  short_description: "Build Rust terminal apps and graphics with rsille"
-  default_prompt: "Use $rsille to build a Rust terminal application with widgets, input handling, and headless tests."
+  short_description: "Build rsille TUIs, Sixel graphics, and Typst math"
+  default_prompt: "Use $rsille to build a Rust terminal application with widgets, input handling, and headless tests; use raster/Sixel graphics and rsille-typst formula rendering when needed."

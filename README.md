@@ -16,8 +16,10 @@ You can also copy the complete `rsille/` directory into your agent's skills dire
 
 ## Included skill
 
-[rsille](rsille/SKILL.md) targets rsille 3.0.4 and covers widgets, layouts,
-background tasks, input handling, Canvas graphics, animation, and headless tests.
+[rsille](rsille/SKILL.md) targets rsille 3.1.0 and covers widgets, layouts,
+background tasks, input handling, Unicode Canvas graphics, RGB raster/Sixel
+output, animation, and headless tests. Formula rendering uses the independently
+released rsille-typst 0.1.0 extension; see the [math guide](rsille/references/typst.md).
 It includes a [component catalog](rsille/references/components.md) and a
 [standalone application starter](rsille/assets/starter).
 
