@@ -103,7 +103,8 @@ methods on the separate `rsille::render::Builder`.
 | Quit key with modifiers | `.with_quit_key_event(KeyEvent::new(KeyCode::Char('q'), KeyModifiers::CONTROL))` |
 | Explicit exit only | `.disable_quit_key()`; call `ctx.exit()` in update |
 | Shortcut | `.on_key(KeyCode::Char('s'), \|\| Msg::Save)` |
-| Raw input observation | `.on_input(\|event\| ...)` returning `Option<Msg>` |
+| Raw input observation (non-consuming) | `.on_input(\|event\| ...)` returning `Option<Msg>` |
+| Mode-dependent commands after widget handling | `.with_commands_from(\|state\| ...)` returning `CommandRouter<Msg>` |
 | Subscriptions | `.subscriptions(\|state\| ...)` returning `Subscription<Msg>` |
 | Animation callback | `.on_frame(\|frame: FrameInfo\| ...)` returning `Msg` |
 | Disable mouse capture | `.disable_mouse_capture()` |
@@ -147,6 +148,11 @@ capture and `'static` requirement before assuming the method is missing.
 
 - For widgets, layouts, identity, background tasks, subscriptions, input routing,
   and deterministic tests, read [references/application.md](references/application.md).
+- For edit/browse modes or keys shared by editors and navigation, read
+  [references/modal-input.md](references/modal-input.md): a complete example with
+  headless assertions and guidance on observation, handling, and consumption.
+  Do not use `on_input` as an exclusive command handler; emitting a message there
+  does not prevent the same key from reaching widgets or shortcuts.
 - For Unicode encodings, RGB raster/Sixel setup, cell-pixel measurement, coordinate
   systems, visual effects, and direct rendering, read [references/graphics.md](references/graphics.md).
 - For equations and mathematical labels, read [references/typst.md](references/typst.md)

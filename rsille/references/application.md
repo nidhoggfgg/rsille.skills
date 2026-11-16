@@ -177,6 +177,14 @@ widget and shortcut handling; producing a message does not consume the input.
 `.on_key(...)` accepts Press and Repeat, but ignores Release. Widgets receive
 keys before global shortcuts, so a text input may consume a letter shortcut.
 
+For edit/browse modes, use the [complete modal input example](modal-input.md).
+Prefer `.with_commands_from(...)` for state-dependent command availability, and
+ensure the inactive editor cannot receive input. Commands run after widgets;
+there is no generic pre-widget consuming `App::on_input` alternative. Custom
+widget interception uses `EventCtx` and, when necessary, Capture-phase
+`stop_propagation()`. Emitting a widget message marks input handled but does not
+by itself stop widget propagation; emitting an observer message does neither.
+
 For held-key motion, request `.keyboard_mode(KeyboardMode::Auto)` and
 `.focus_events(true)`, inspect `InputCapabilities.key_releases`, and clear held
 keys on focus loss. Default Legacy input cannot guarantee independent holds or
