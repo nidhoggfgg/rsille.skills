@@ -87,6 +87,51 @@ screen. Let the runtime own terminal setup, input, and cleanup; print final
 output after `run()` returns. Use `.run_async().await` inside an existing Tokio
 runtime with the time driver enabled.
 
+### Common API quick reference
+
+Builder names are not uniformly prefixed: use the exact methods below, not
+inferred aliases such as `App::theme(...)`. These are TUI `App` methods, not
+methods on the separate `rsille::render::Builder`.
+
+| Need | Actual API (before `.update(...)`) |
+| --- | --- |
+| Presentation | `.mode(Mode::Inline)` or `.mode(Mode::Fullscreen)` |
+| Fixed theme | `.with_theme(Theme::dark())` or `.with_theme(Theme::light())` |
+| Theme from state | `.with_theme_from(\|state\| ...)` returning `Theme` |
+| Raster output | `.raster_output(config)` with `RasterOutput`; see the [graphics reference](references/graphics.md) for required capabilities |
+| Quit key | `.with_quit_key(KeyCode::Char('q'))` |
+| Quit key with modifiers | `.with_quit_key_event(KeyEvent::new(KeyCode::Char('q'), KeyModifiers::CONTROL))` |
+| Explicit exit only | `.disable_quit_key()`; call `ctx.exit()` in update |
+| Shortcut | `.on_key(KeyCode::Char('s'), \|\| Msg::Save)` |
+| Raw input observation | `.on_input(\|event\| ...)` returning `Option<Msg>` |
+| Subscriptions | `.subscriptions(\|state\| ...)` returning `Subscription<Msg>` |
+| Animation callback | `.on_frame(\|frame: FrameInfo\| ...)` returning `Msg` |
+| Disable mouse capture | `.disable_mouse_capture()` |
+
+After configuration, use `.update(update).view(view)`, then `.run()?`,
+`.run_async().await?`, or `.build().size(columns, rows)` for headless testing.
+For widget sizing, consult the [per-component layout table](references/components.md#sizing-and-layout-methods)
+before using `.width(...)`, `.height(...)`, or `.flex(...)`; these are not
+universal methods on `Widget`.
+
+### Color is rsille's own type
+
+`Color` from `rsille::tui::prelude::*` is **`rsille::tui::style::Color`**, not
+`crossterm::style::Color`. Its complete variant list is:
+
+| Kind | Variants |
+| --- | --- |
+| Named terminal colors | `Black`, `Red`, `Green`, `Yellow`, `Blue`, `Magenta`, `Cyan`, `White` |
+| True color | `Rgb(u8, u8, u8)` (tuple fields, not `{ r, g, b }`) |
+| Terminal palette | `Indexed(u8)` |
+
+There is no `DarkGrey`, `Grey`, `DarkRed`, or `Reset` variant. For an explicit
+gray, use e.g. `Color::Rgb(128, 128, 128)`; use `Color::Indexed(index)` for a
+terminal palette entry. Named/indexed appearances depend on the terminal palette;
+`Red`, `Green`, `Yellow`, `Blue`, `Magenta`, and `Cyan` map to crossterm's `Dark*`
+colors. For example, `label("Muted").fg(Color::Rgb(128, 128, 128))` uses the TUI
+color type. Raster pixels instead use `rsille::raster::Rgb`.
+
 ### Rust 2024: view lifetime capture
 
 Rust 2024 return-position `impl Trait` implicitly captures input lifetimes,

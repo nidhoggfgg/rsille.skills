@@ -8,7 +8,10 @@ API. In a checkout, the linked paths also identify the local implementation.
 
 Import `rsille::tui::prelude::*`. Use
 `App::new(state).update(update).view(view)` and configure mode, theme, hotkeys,
-subscriptions, clocks, and executors **before** `.update(...)`.
+subscriptions, clocks, and executors **before** `.update(...)`. See the
+[common API quick reference](../SKILL.md#common-api-quick-reference) for exact
+builder names and the [Color reference](../SKILL.md#color-is-rsilles-own-type)
+for rsille's color variants; `.theme(...)` and `Color::DarkGrey` do not exist.
 
 - `update(&mut State, Msg, &mut UpdateCtx<Msg>)` changes application state and
   queues work with `ctx.emit`, `ctx.after`, `ctx.debounce`, `ctx.spawn`, or
@@ -44,6 +47,8 @@ Use `grid().columns("24 1fr").rows("auto 1fr")` for track sizing and
 padding, and gaps are terminal cells. Grid templates support fixed, fractional,
 and auto tracks, not the complete CSS grammar. Check concrete widget methods;
 `.width()`, `.height()`, and `.flex()` are not universal widget extensions.
+Use the [per-component layout table](components.md#sizing-and-layout-methods)
+to find supported methods and argument types.
 
 A text input is controlled by application state:
 

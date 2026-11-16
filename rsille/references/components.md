@@ -25,6 +25,8 @@ framework checkout.
   scrolling, splits, overlays, portals, floating windows. 布局、弹窗、滚动、浮窗。
 - [Graphics and motion](#graphics-and-motion): Unicode canvas, RGB raster/Sixel,
   Typst math, visual effects, transitions, captured dragging. 绘图、公式、动画、拖拽。
+- [Sizing and layout methods](#sizing-and-layout-methods): per-component builders,
+  argument types, sizing exceptions, and placement helpers.
 - [Composition and missing names](#composition-and-missing-names): charts, toasts,
   custom controls, and helper types that do not draw themselves.
 
@@ -115,7 +117,7 @@ Sizing builders vary by concrete widget; do not assume every widget has `.width(
 | Expand/collapse: `collapsible(title)` | `.child(...)`, `.expanded(bool).on_toggle(...)`, `.retain_state(bool)`; supply the changed expanded value back from state. | [collapsible][collapsible] |
 | Local popup: `overlay(base)` | Add `OverlayLayer` with `.layer(...)`; position relative to the base's allocation. | [overlay][overlay] |
 | Root or anchored popup: `portal(base)` | Add `PortalLayer::new(widget)` with `.layer(...)`; `.anchor(WidgetId)`, `.modal(true)`, `.on_dismiss(...)`. | [extensions][extensions] |
-| Scrollable subtree: `scroll_view(child)` | Set height/axes and `.focusable(true)` for keyboard scrolling; built-in scrollbars handle pointer dragging. | [scroll][scroll] |
+| Scrollable subtree: `scroll_view(child)` | Choose axes; the parent allocates the viewport. Use `.focusable(true)` for keyboard scrolling; built-in scrollbars handle pointer dragging. | [scroll][scroll] |
 | Scrollable text rows: `scroll_lines(lines)` | Convenience `ScrollView` from strings; also use `.focusable(true)` for keyboard scrolling. | [scroll][scroll] |
 | Standalone scrollbar: `scrollbar()` | `.content_size(...).viewport_size(...).offset(...)`; display only, no pointer input. Use `ScrollView` for interactive bars. | [scroll source][scroll-source] |
 | Resizable two panes: `split(first, second)` | `.horizontal()` for left/right or `.vertical()` for top/bottom; `.sidebar(width)`, `.ratio(...)`, `.min_first(...)`, `.min_second(...)`. Retained split state takes over after initialization. | [split][split] |
@@ -142,6 +144,94 @@ Read [graphics.md](graphics.md) for sample/cell/world coordinates, visual timing
 and direct rendering without widgets. `looping_visual_spec(duration)` builds an
 `AnimationSpec`; it is not a widget. `CanvasViewport` and `WorldCanvas` transform
 and draw graphics but are not separate layout nodes.
+
+## Sizing and layout methods
+
+The tables below list **concrete sizing/layout builders**, verified against
+`src/tui/widgets/` and `src/tui/layout/`. They are not a shared widget interface.
+`None` means no direct sizing builder, not that the widget occupies no space.
+Signatures omit `self` and the return type; paired dimensions are width, height.
+Dimensions, padding, gaps, and offsets use terminal cells unless noted. Parent
+allocation still matters; a size request does not enlarge the terminal.
+
+### Controls, collections, and navigation
+
+| Component | Sizing builders | Important boundaries |
+| --- | --- | --- |
+| `button` | None | Intrinsic fixed size; `Ghost` is three rows, other variants one. |
+| `text_input` | None | Minimum width 20; fixed height 3. No `.width(...)`, `.height(...)`, or `.flex(...)`. |
+| `textarea` | `height(u16)` | Clamped to at least 3, including the borderless variant. |
+| `checkbox` | None | One row; width depends on label. |
+| `switch`, `toggle` | None | Same `Switch` API; one row. |
+| `radio_group` | None | Height follows option count, at least one row. |
+| `select` | `height(u16)` | Clamped to at least 4. |
+| `calendar` | None | Fixed height 10; width 24 with border, 22 without. |
+| `list` | `height(u16)` | Clamped to at least 1. |
+| `data_table` | `height(u16)` | Clamped to at least 4. `DataTableColumn::width(u16)` sizes a column (minimum 3), not the whole table. |
+| `tree` | `height(u16)` | Clamped to at least 4. |
+| `file_explorer` | `height(u16)` | Clamped to at least 1. |
+| `VirtualList::new` | No sizing builder; pass `VirtualListConfig` | Fields `height: u16`, `row_height: u16` are clamped to at least 1; `overscan: usize` counts retained rows. |
+| `tabs` | None | Renders the strip, not the active page. |
+| `menu` | `height(u16)` | Clamped to at least 1; no width or flex builder. |
+| `command_palette` | `height(u16)` | Clamped to at least 5; no width or flex builder. |
+
+None of the controls, collections, or navigation widgets above has a direct
+`.width(...)` or `.flex(...)` builder. Some have built-in flexible constraints;
+that does not imply a public flex setter.
+
+### Content, feedback, and graphics
+
+| Component | Sizing/layout builders | Important boundaries |
+| --- | --- | --- |
+| `label` | `width(u16)`, `height(u16)`, `fixed(u16, u16)`, `constraints(Constraints)`; `align(HorizontalAlign)`, `valign(VerticalAlign)`, `wrap(TextWrap)`, `wrap_word()`, `wrap_char()`, `tab_width(u16)` | Width/height are exact constraints. No direct `.flex(...)`; alignment and wrapping affect text within the allocation. |
+| `code_viewer`, `log_viewer`, `diff_viewer`, `markdown_viewer` | Each has `height(u16)` | Clamped to at least 1; no width or flex builder. |
+| `progress_bar` | `width(u16)` | **Minimum**, not fixed width; clamped to at least 3 and may grow. One row; no height/flex setter. |
+| `loading_indicator` | None | One row; label contributes to width. |
+| `divider` | `width(u16)`, `height(u16)`, `flex(f32)`, `fill()`; `horizontal()`, `vertical()`, `text_position(DividerTextPosition)`, `text_spacing(u16)` | Width/height fix an axis. Default horizontal is one row; default vertical is one column. Explicit sizing/flex replaces the orientation-derived constraints. |
+| `spacer` | `width(u16)`, `height(u16)`, `fixed(u16, u16)`, `min(u16, u16)`, `flex(f32)`, `fill()` | `min`, `fixed`, and `fill` replace all constraints; call order matters. |
+| `canvas` | `width(u16)`, `height(u16)`, `fixed(u16, u16)`, `min_size(u16, u16)`, `flex(f32)`, `constraints(Constraints)` | Width/height fix an axis; `viewport(CanvasViewport)` sets world coordinates, not layout size. |
+| `raster_canvas` | `width(u16)`, `height(u16)`, `fixed(u16, u16)`, `min_size(u16, u16)`, `flex(f32)`, `constraints(Constraints)`; `scale(RasterScale)`, `align_x(RasterAlign)`, `align_y(RasterAlign)` | Layout dimensions are cells, not source pixels; scale/alignment control the image within the allocation. |
+
+`Constraints` is data, not a universal wrapper. Its constructors include
+`fixed(u16, u16)`, `min(u16, u16)`, `fill()`, and `content()`; its `flex` field is
+`Option<f32>`. Only `label`, `canvas`, and `raster_canvas` above expose a
+`constraints(Constraints)` setter. The `Widget::constraints(&self)` trait method
+reads constraints; it is not a builder. Canvas `min_size` changes only minima;
+`fixed` replaces constraints, while `flex` alone does not clear fixed maxima.
+
+### Containers, wrappers, and placement helpers
+
+| Component | Sizing/layout builders | Important boundaries |
+| --- | --- | --- |
+| `row`, `col` | `gap(u16)`, `padding(Padding)`, `align_items(AlignItems)`, `justify_content(JustifyContent)` | Same `Flex` type; **no** width, height, or flex setter. Alignment is cross-axis; justification is main-axis. |
+| `grid` | `columns(&str)`, `rows(&str)`, `template_columns(Vec<GridTrack>)`, `template_rows(Vec<GridTrack>)`, `gap(u16)`, `gap_row(u16)`, `gap_column(u16)`, `padding(Padding)`, `align_items(AlignItems)`, `justify_items(JustifyItems)` | Track sizing, not outer width/height setters. `child_at(widget, GridPlacement)`, `child_area(widget, i16, i16)`, `child_span(widget, i16, i16, u16, u16)` place children; widget arguments implement `IntoWidget<M>`. |
+| `stack` | None | Children share the allocation; no width/height/flex setter. |
+| `panel` | `padding(Padding)`, `gap(u16)` | No width/height/size/flex setter. |
+| `dialog` | `size(u16, u16)`, `padding(Padding)`, `gap(u16)` | `size` fixes both dimensions; no separate width/height setters. Placement belongs to a layer. |
+| `collapsible` | `padding(Padding)`, `gap(u16)` | No width/height/flex setter; expansion affects content layout. |
+| `overlay` | `layer(OverlayLayer<M>)` | No direct size setter; size/place popup content through the layer. |
+| `portal` | `layer(PortalLayer<M>)` | Base supplies constraints; popup size belongs to the layer. |
+| `scroll_view`, `scroll_lines` | `content_width(u16)`, `content_height(u16)`, `padding(Padding)`, `axis(ScrollAxis)`, `vertical()`, `horizontal()`, `both()`, `scrollbars(ScrollbarVisibility)` | Same `ScrollView` API; **no `.height(...)` or `.width(...)`**. Content overrides are not fixed viewport dimensions; the parent allocates the viewport. |
+| `scrollbar` | `content_size(usize)`, `viewport_size(usize)`, `offset(usize)` | Vertical by default. `Scrollbar::horizontal()` / `Scrollbar::vertical()` are constructors, not chained methods. Length follows viewport size (at least 1); thickness is one cell. |
+| `split` | `direction(SplitDirection)`, `horizontal()`, `vertical()`, `ratio(f32)`, `first_size(u16)`, `second_size(u16)`, `sidebar(u16)`, `min_first(u16)`, `min_second(u16)`, `divider_size(u16)` | These size panes, not the outer container; `sidebar` also selects horizontal direction. No width/height/flex setter; retained resize state takes precedence over initial sizing. |
+| `window_host` | `padding(Padding)`, `snap_distance(u16)` | Base supplies constraints; window geometry is configured on each `FloatingWindow`. |
+| `floating_window` | `rect(WindowRect)`, `default_rect(WindowRect)`, `min_size(u16, u16)`, `max_size(u16, u16)`, `title_actions(u16, impl IntoWidget<M>)` | Controlled vs initial rectangle; title-actions width reserves header space, not window width. No width/height/flex setter. |
+| `visual`, `animate` | `layout(AnimationSpec)`, `layout_transition(LayoutTransition)` | Delegate sizing/measurement to the child; `layout` configures animation, not dimensions. Size the child before wrapping. |
+| `drag_region` | No sizing builder | Delegates child sizing. `axis(DragAxis)` and `threshold_cells(u16)` configure gestures, not layout. |
+
+Placement helpers are not interchangeable widget sizing APIs:
+
+| Helper | Methods and types | Important boundaries |
+| --- | --- | --- |
+| `OverlayLayer` | `size(u16, u16)`, `offset(i16, i16)`, `placement(OverlayPlacement)`, `floating(OverlayAnchor)`, `anchored(impl Into<AnchorRect>, OverlayAnchor, OverlayAnchor)`, `z_index(i16)` | `floating`/`anchored` reset offsets and size; apply them first. `size`/`offset` do nothing for `OverlayPlacement::Fill`. |
+| `PortalLayer` | `size(u16, u16)`, `anchor(WidgetId)` | No overlay-style offset/floating builders. |
+| `GridPlacement` | `column(i16)`, `row(i16)`, `column_span(i16, u16)`, `row_span(i16, u16)`, `area(i16, i16)`, `area_span(i16, i16, u16, u16)` | Position/span data passed to the grid; not a drawable component. |
+
+`MathRenderer` produces raster data; size its `raster_canvas` widget.
+`CanvasViewport`, `WorldCanvas`, and `looping_visual_spec` likewise do not add
+layout nodes. To size a component without a setter, use parent grid tracks,
+split panes, or layer placement as appropriate; do not invent a shared
+`.width(...)`/`.flex(...)` chain or assume `panel` adds those methods.
 
 ## Composition and missing names
 
