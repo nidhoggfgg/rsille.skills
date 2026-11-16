@@ -87,6 +87,17 @@ screen. Let the runtime own terminal setup, input, and cleanup; print final
 output after `run()` returns. Use `.run_async().await` inside an existing Tokio
 runtime with the time driver enabled.
 
+### Rust 2024: view lifetime capture
+
+Rust 2024 return-position `impl Trait` implicitly captures input lifetimes,
+even when the widget owns cloned data. rsille requires a fixed, `'static` widget
+type independent of the `&State` borrow. For non-generic view functions that do
+not borrow state, use `fn view(state: &State) -> impl Widget<Msg> + use<>` to
+exclude that capture; `+ 'static` alone is not an equivalent capture restriction.
+Widgets and their callbacks must still own their data. If `run` or `build`
+appears unavailable, inspect the trait-bound errors and check the view's lifetime
+capture and `'static` requirement before assuming the method is missing.
+
 ## Read the relevant reference
 
 - For widgets, layouts, identity, background tasks, subscriptions, input routing,
