@@ -18,9 +18,9 @@ You can also copy the complete `rsille/` directory into your agent's skills dire
 
 [rsille](rsille/SKILL.md) targets rsille 3.3.1 and covers widgets, layouts,
 background tasks, input, Unicode Canvas, inline and fullscreen Kitty/Sixel
-graphics, transparent overlays, animation, and headless tests. It covers
-migration from 3.1/3.2, code highlighting with rsille-syntect, and
-[formula rendering with rsille-typst](rsille/references/typst.md).
+graphics, transparent overlays, animation, and headless tests. For standalone drawing and
+custom scenes, see the [graphics guide](rsille/references/graphics.md) and
+[renderer guide](rsille/references/render.md).
 It includes a [component catalog](rsille/references/components.md) and a
 [standalone application starter](rsille/assets/starter).
 

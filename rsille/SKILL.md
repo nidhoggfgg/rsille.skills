@@ -1,42 +1,29 @@
 ---
 name: rsille
-description: Build, debug, test, or migrate Rust terminal applications using rsille or its component crates. Use for rsille widgets and input, Unicode Canvas, inline or fullscreen Kitty/Sixel graphics, and headless tests.
+description: Build and test Rust terminal applications and graphics with rsille. Use for TUI widgets and input, standalone Unicode Canvas and RasterCanvas drawing, and direct rendering with rsille-render.
 ---
 
 # Develop with rsille
 
-Build applications against rsille's public Rust API. These instructions and the
-bundled starter target **rsille 3.3.1 (v3)**. Inspect the application's `Cargo.toml`
-and lockfile first; preserve its dependency choices and verify differences when
-it uses another version.
+Use `rsille = "3.3.1"` for the current public API. In an existing project,
+check `Cargo.lock` for the resolved component versions.
 
 ## Choose the entry point
 
-| Application needs | Start with |
+| Task | Public API |
 | --- | --- |
-| Controls, forms, dashboards, editors, interactive tools | `rsille::tui::prelude::*` and `App` |
-| Unicode graphics embedded beside controls | TUI `canvas(...)` and its viewport |
-| Pixel graphics in a Kitty- or Sixel-capable terminal | `rsille::raster` and TUI `raster_canvas(...)` with a backend configured for the screen mode |
-| Rendered equations or formula labels | `rsille-typst` extension → `RasterCanvas` → `raster_canvas(...)` |
-| A drawing or custom whole-scene renderer | `rsille::canvas` and `rsille::render::Builder` |
+| Controls, layout, focus, and input | `rsille::tui::prelude::*` and `App` |
+| Draw Unicode graphics | `rsille::canvas::Canvas` works standalone. Use the `canvas(...)` widget to embed a drawing in a TUI. |
+| Draw RGB pixels | `rsille::raster::RasterCanvas` works offscreen or with the renderer. Use `raster_canvas(...)` to embed it in a TUI. |
+| Paint terminal cells or run a custom scene without widgets | `rsille::render` provides `Buffer`, `Chunk`, `Draw`, and `Builder`. |
 
-### Dependencies and migration from 3.1/3.2
+The component crates are `rsille-canvas` for Unicode drawing, `rsille-render`
+for rendering and raster pixels, and `rsille-tui` for widgets. On the umbrella
+crate and renderer, the default `raster` feature
+provides `RasterCanvas` and Kitty/Sixel output. Text and Unicode Canvas also
+work with the umbrella crate's default features disabled.
 
-Use `rsille = "3.3.1"` for the umbrella crate. Its existing public paths
-`rsille::render`, `rsille::canvas`, and `rsille::tui` re-export the component
-crates. Projects using one layer can depend on `rsille-render` (0.1.1),
-`rsille-canvas` (0.1.0), or `rsille-tui` (0.1.0) directly.
-
-- Remove the old Cargo features `sixel` and `kitty`. The default `raster`
-  feature provides both protocols, `rsille::raster::RasterCanvas`, and the
-  raster widget. With `default-features = false`, text and Unicode Canvas are
-  available. Enable `features = ["raster"]` for pixel APIs, even offscreen.
-- Remove `syntax-highlighting` and `CodeViewer::language`. Use
-  `code_viewer(source)` for plain code. For highlighting, add
-  `rsille-syntect = "0.1.0"` and supply styled lines as shown in the
-  [component catalog](references/components.md#content-and-feedback).
-- Add `rsille-typst = "0.1.0"` when rendering math. Reuse the resulting
-  canvas with the same raster widget as other images. See the [math guide](references/typst.md).
+Optional companion packages are listed in the [extension reference](references/extensions.md).
 
 ## Discover components before implementing UI
 
@@ -159,10 +146,10 @@ capture and `'static` requirement before assuming the method is missing.
   headless assertions and guidance on observation, handling, and consumption.
   Do not use `on_input` as an exclusive command handler; emitting a message there
   does not prevent the same key from reaching widgets or shortcuts.
-- For Unicode encodings, Kitty/Sixel negotiation and raster overlays, cell-pixel measurement, coordinate
-  systems, visual effects, and direct rendering, read [references/graphics.md](references/graphics.md).
-- For equations and mathematical labels, read [references/typst.md](references/typst.md)
-  to render Typst math through `rsille-typst` and compose it with raster widgets.
+- For canvas coordinates, Unicode encodings, pixel drawing, and Kitty/Sixel
+  output, read the [graphics guide](references/graphics.md).
+- For frame buffers, bounded drawing, and custom event loops without a widget
+  tree, read the [renderer guide](references/render.md).
 
 Do not assume APIs from other TUI frameworks: composition uses
 `col().child(...)`, `row().child(...)`, and `panel().child(...)`; sizing methods
@@ -206,9 +193,6 @@ groups examples by feature. Run the workflow example from the repository root:
 cargo run -p rsille-tui --example workflow -- --headless
 ```
 
-The separately released `rsille-playground` package builds the `rsille`
-executable. Run `cargo run -p rsille-playground -- --help` to find the
-`draw` (function plotter), `ai-babies`, `pet`, and `jellyfish` commands.
 Standalone apps such as `examples/lumen/` and `examples/minecraft/` have
 their own Cargo manifests. Use `cargo run --manifest-path examples/lumen/Cargo.toml`
 for that project.

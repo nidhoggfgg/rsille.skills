@@ -1,10 +1,10 @@
 # Canvas, visual effects, and direct rendering
 
-These patterns target rsille 3.3.1. Use `rsille::tui::prelude::*` for embedded
-graphics and widgets; use `rsille::{canvas, render}` for standalone drawing.
-`Canvas` encodes samples as Unicode cells. With the default `raster` feature,
-`RasterCanvas` stores RGB pixels with optional transparency and presents them
-using Kitty or Sixel. If the app needs a Unicode fallback, provide a Canvas view.
+Use `rsille::canvas::Canvas` (or `rsille_canvas::Canvas`) to encode samples
+as Unicode cells. Use `rsille::raster::RasterCanvas` (or
+`rsille_render::raster::RasterCanvas` with the `raster` feature) to draw
+and sample RGB pixels with optional transparency. Both surfaces work without
+a TUI. For native pixel output, present the raster through Kitty or Sixel.
 
 ## Choose coordinates and encoding
 
@@ -85,11 +85,8 @@ a text-only session. Reuse a session only for the same terminal, mode and cell s
   that protocol at startup.
 - **Inline.** Call `RasterBackend::Auto.negotiate_inline(pixels, timeout)?` and
   pass the result to `.mode(Mode::Inline).inline_raster_session(session)`.
-  With rsille-render 0.1.1 (rsille 3.3.1), Auto prefers Kitty and falls back
-  to advertised Sixel. If neither is available, negotiation returns an error.
-  With render 0.1.0 (as shipped in 3.3.0), inline Auto selects only Kitty.
-  Use `RasterBackend::Sixel.negotiate_inline(...)` on a verified Sixel-only host
-  with that version.
+  Auto prefers Kitty and falls back to advertised Sixel. If neither is
+  available, negotiation returns an error.
 
 On native Windows or with a custom writer, a host with verified capabilities
 and measured cell pixels can pass a `RasterSession` to `.raster_session(...)`
@@ -282,19 +279,10 @@ fn main() -> std::io::Result<()> {
 }
 ```
 
-`Builder` starts with an empty buffer: set `.size(...)`. `build_render` writes
-output only, with screen clearing enabled by default; `.clear(false)` disables
-that initial clear. It does not activate raw mode, capture input, or run a loop.
-For append-only canvas output, `surface.print_on(&mut writer, false)` writes rows
-with newlines without taking over terminal modes.
-
-For an interactive low-level scene, implement `render::Draw` and `render::Update`,
-then use `.size(...).enable_all().frame_limit(60).build_event_loop(scene).run()`.
-`frame_limit` controls periodic polling, not a strict redraw cap. The loop owns
-terminal setup and cleanup; return `true` from `Update::should_quit` for clean
-application-driven exit. Use `run_async().await` inside an existing Tokio runtime
-with its time driver enabled. Prefer TUI `App` when controls, focus, or layout
-are needed rather than rebuilding those facilities around the low-level loop.
+For append-only Unicode output, `surface.print_on(&mut writer, false)` writes
+rows directly. For pixel output, call `chunk.raster(&image, options)?` inside
+your scene's `Draw::draw` and configure a raster session for the output mode.
+For frame diffing and input handling, see the [renderer guide](render.md).
 
 In the framework checkout, see `packages/rsille-render/src/raster/` for source
 canvases, protocol negotiation, Kitty placements and Sixel presentation.
