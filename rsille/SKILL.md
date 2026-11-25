@@ -61,8 +61,9 @@ from another framework. The catalog records useful composition routes too.
 
 For a new application, copy [assets/starter](assets/starter) into the requested
 project directory and adapt its package name, state, messages, and view. It
-contains a controlled text field, buttons, an explicit exit action, and a
-headless interaction test. It uses a registry dependency and does not require
+contains a controlled text field, a gradient counter button with a looping
+light sweep, an explicit exit action, and a headless interaction test.
+It uses a registry dependency and does not require
 the rsille repository. Its empty `[workspace]` makes it an independent project;
 remove that section when deliberately adding it to an existing Cargo workspace.
 In an existing application, borrow only the relevant pieces.
