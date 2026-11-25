@@ -1,12 +1,12 @@
 # Component and layout catalog
 
 Use this catalog **before implementing a UI feature** to find an existing rsille
-component. It covers the public widget and layout constructors in **rsille 3.1.0**,
+component. It covers the public widget and layout constructors in **rsille 3.3.1**,
 plus `VirtualList::new`. Import `rsille::tui::prelude::*` for the constructors below.
 Names in constructor arguments describe the required input; they are not literal
 variables supplied by the framework. Add `::<Msg>` when message inference needs help.
 
-The linked examples and source files are in the upstream `main` branch. For exact
+The linked examples and source files are from the upstream `v3.3.1` tag. For exact
 method signatures, consult the source matching the application's resolved rsille
 version. In applications, import TUI APIs through `rsille::tui`; adapt example
 imports accordingly. This catalog remains usable when installed without a
@@ -23,7 +23,7 @@ framework checkout.
   progress, spinner. 文本、代码、日志、差异、进度。
 - [Containers and layout](#containers-and-layout): panels, dialogs, flex, grid,
   scrolling, splits, overlays, portals, floating windows. 布局、弹窗、滚动、浮窗。
-- [Graphics and motion](#graphics-and-motion): Unicode canvas, RGB raster/Sixel,
+- [Graphics and motion](#graphics-and-motion): Unicode canvas, Kitty/Sixel raster graphics,
   Typst math, visual effects, transitions, captured dragging. 绘图、公式、动画、拖拽。
 - [Sizing and layout methods](#sizing-and-layout-methods): per-component builders,
   argument types, sizing exceptions, and placement helpers.
@@ -35,7 +35,7 @@ framework checkout.
 | Need and entry point | Key configuration, messages, and boundaries | Example |
 | --- | --- | --- |
 | Action: `button(label)` | `.on_click(|| Msg::Action)`, `.disabled(bool)`, `.variant(ButtonVariant::Primary)`; keyboard and pointer activation. | [button][button] |
-| Single-line editor: `text_input()` | `.value(text).on_change(Msg::Edit)`, `.on_submit(Msg::Submit)`, `.placeholder(...)`; `TextInputVariant::Password` masks display, not callback values. | [text_input][text_input] |
+| Single-line editor: `text_input()` | `.value(text).on_change(Msg::Edit)`, `.on_submit(Msg::Submit)`, `.placeholder(...)`, `.border(BorderStyle::Rounded)`; `TextInputVariant::Password` masks display, not callback values. | [text_input][text_input] |
 | Multiline editor: `textarea()` | `.value(text).on_change(Msg::Edit)`, `.height(rows)`, `.on_submit(...)`; Unicode editing and scrolling. `TextAreaVariant::Borderless` removes its border. | [textarea][textarea] |
 | Boolean option: `checkbox(label)` | `.checked(bool).on_change(Msg::Checked)`; callback receives the new `bool`. | [checkbox][checkbox] |
 | Boolean switch: `switch(label)` or `toggle(label)` | Both construct `Switch`; `.checked(bool).on_change(...)`. `toggle` is an alias, not a different widget. | [switch][switch] |
@@ -92,7 +92,7 @@ shows a palette anchored to a button using `PortalLayer`.
 | Need and entry point | Key configuration and boundaries | Example |
 | --- | --- | --- |
 | Text: `label(text)` | `.fg(...)`, `.bold()`, `.align(...)`, `.wrap_word()` or `.wrap_char()`; sizing uses terminal cells. Takes a string, not a `Text` tree. | [label][label] |
-| Code: `code_viewer(code)` | `.language("rust")`, `.line_numbers(true)`, `.height(...)`; scrollable, read-only. Enable `syntax-highlighting` for Syntect colors. | [code_viewer][code_viewer] |
+| Code: `code_viewer(code)` | Scrollable plain text with `.line_numbers(true)` and `.height(...)`. Use `CodeViewer::from_lines` for styled code. | [code_viewer][code_viewer] |
 | Logs: `log_viewer()` | `.lines([LogLine::new(LogLevel::Info, message), ...]).height(...)`; read-only scrolling with level styling. The application appends/collects log data. | [log_viewer][log_viewer] |
 | Existing diff: `diff_viewer(diff_text)` | `.height(...)`; read-only styling for additions, deletions, and hunk headers. Does not calculate a diff between files. | [diff_viewer][diff_viewer] |
 | Markdown: `markdown_viewer(markdown)` | `.height(...)`; lightweight line-based styling for headings, lists, quotes, and backtick lines. Delimiters remain visible; not a full Markdown renderer. | [markdown_viewer][markdown_viewer] |
@@ -100,6 +100,12 @@ shows a palette anchored to a button using `PortalLayer`.
 | Busy indicator: `loading_indicator()` | `.label(...).frame(index)`; the application advances the frame, e.g. with `App::on_frame`. It does not animate itself. | [loading_indicator][loading_indicator] |
 | Separator: `divider()` | `.horizontal()` or `.vertical()`, optional `.text(...)` and `DividerVariant`. | [divider][divider] |
 | Empty space: `spacer()` | `.fixed(width, height)`, `.min(...)`, `.flex(...)`, or `.fill()` for layout spacing. | [spacer][spacer] |
+
+For syntax highlighting, add `rsille-syntect = "0.1.0"`. When the source or
+language changes, store `rsille_syntect::highlight(source, "rs").into()` in
+an `Arc<[Line<'static>]>` field. In the view, pass a cheap clone to
+`CodeViewer::<Msg>::from_lines(state.lines.clone())`. The highlighter accepts a
+language name or file extension and uses plain text for unknown languages.
 
 ## Containers and layout
 
@@ -134,7 +140,7 @@ scroll viewport's clipping.
 | Need and entry point | Key configuration and boundaries | Example/source |
 | --- | --- | --- |
 | Graphics in layout: `canvas(draw_callback)` | Callback receives `&mut Canvas` and `CanvasContext`; `.encoding(...)`, `.viewport(...)`, `.on_pointer(...)`. Use world coordinates for encoding-independent plots. | [canvas][canvas] |
-| RGB pixels/Sixel: `raster_canvas(source)` | Owned `RasterCanvas` or `Arc<RasterCanvas>`; `.scale(...)`, `.background(...)`, `.fixed(columns, rows)`. Requires configured `RasterOutput` and real cell-pixel metrics. No character fallback. | [raster guide](graphics.md#embed-an-rgb-raster-with-sixel) |
+| Kitty/Sixel pixels: `raster_canvas(source)` | Owned `RasterCanvas` or `Arc<RasterCanvas>`; `.scale(...)`, `.background(...)`, `.fixed(columns, rows)`. Use `.overlay()` to reveal underlying content through transparent pixels. Configure the raster session for the screen mode. | [raster guide](graphics.md#configure-kitty-or-sixel-output) |
 | Formula rendering: `rsille_typst::MathRenderer` | Separate `rsille-typst` dependency; render Typst math to a cached `RasterCanvas`, then use `raster_canvas`. Not a widget constructor or LaTeX parser. | [math guide](typst.md) |
 | Widget effects: `visual(child)` | Gradients, sweeps, masks, backdrop effects, `.animation(...)`, `.enter(...)`, `.exit(...)`; the child retains its input behavior. | [visual][visual] |
 | Layout/presence animation: `animate(child)` | `.layout(AnimationSpec)`, `.layout_transition(...)`, `.shared(id)`, `.enter(Timeline)`, `.exit(Timeline)`. Use stable keys for identity. | [animated source][animated-source] |
@@ -148,7 +154,7 @@ and draw graphics but are not separate layout nodes.
 ## Sizing and layout methods
 
 The tables below list **concrete sizing/layout builders**, verified against
-`src/tui/widgets/` and `src/tui/layout/`. They are not a shared widget interface.
+`packages/rsille-tui/src/widgets/` and `packages/rsille-tui/src/layout/`. They are not a shared widget interface.
 `None` means no direct sizing builder, not that the widget occupies no space.
 Signatures omit `self` and the return type; paired dimensions are width, height.
 Dimensions, padding, gaps, and offsets use terminal cells unless noted. Parent
@@ -240,7 +246,7 @@ component is missing. In this version there are no exported `slider`, `chart`,
 or `toast` widget constructors. Use these composition routes when they fit:
 
 - Charts: `canvas` plus `label` for axes/legends and `row`/`grid` for layout.
-  Use `RasterCanvas`/`raster_canvas` for pixel plots on verified Sixel terminals;
+  Use `RasterCanvas`/`raster_canvas` for pixel plots on Kitty- or Sixel-capable terminals;
   `rsille-typst` can render equation labels. `progress_bar` is for one completion
   fraction, not a general chart.
 - Notifications/toasts: store messages in `NotificationCenter` and render them
@@ -260,46 +266,46 @@ text data rather than mounted UI. Public names are listed in
 [prelude.rs][prelude-source], [widgets/mod.rs][widgets-source], and
 [layout/mod.rs][layout-source].
 
-[button]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/button.rs
-[text_input]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/text_input.rs
-[textarea]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/textarea.rs
-[checkbox]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/checkbox.rs
-[switch]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/switch.rs
-[radio_group]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/radio_group.rs
-[select]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/select.rs
-[calendar]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/calendar.rs
-[list]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/list.rs
-[data_table]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/data_table.rs
-[tree]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/tree.rs
-[file_explorer]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/file_explorer.rs
-[extensions]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/basics/extensions.rs
-[tabs]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/tabs.rs
-[menu]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/menu.rs
-[command_palette]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/command_palette.rs
-[label]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/label.rs
-[code_viewer]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/code_viewer.rs
-[log_viewer]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/log_viewer.rs
-[diff_viewer]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/diff_viewer.rs
-[markdown_viewer]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/markdown_viewer.rs
-[progress]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/progress.rs
-[loading_indicator]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/loading_indicator.rs
-[divider]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/divider.rs
-[spacer]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/spacer.rs
-[flex]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/layout/flex.rs
-[grid]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/layout/grid.rs
-[stack]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/layout/stack.rs
-[panel]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/panel.rs
-[dialog]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/dialog.rs
-[collapsible]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/collapsible.rs
-[overlay]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/layout/overlay.rs
-[scroll]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/layout/scroll.rs
-[scroll-source]: https://github.com/nidhoggfgg/rsille/blob/main/src/tui/layout/scroll.rs
-[split]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/layout/split.rs
-[windows]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/layout/windows.rs
-[canvas]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/widgets/canvas.rs
-[visual]: https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/motion/visual.rs
-[animated-source]: https://github.com/nidhoggfgg/rsille/blob/main/src/tui/widgets/motion/animated.rs
-[drag-source]: https://github.com/nidhoggfgg/rsille/blob/main/src/tui/widgets/layout/drag_region.rs
-[prelude-source]: https://github.com/nidhoggfgg/rsille/blob/main/src/tui/prelude.rs
-[widgets-source]: https://github.com/nidhoggfgg/rsille/blob/main/src/tui/widgets/mod.rs
-[layout-source]: https://github.com/nidhoggfgg/rsille/blob/main/src/tui/layout/mod.rs
+[button]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/button.rs
+[text_input]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/text_input.rs
+[textarea]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/textarea.rs
+[checkbox]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/checkbox.rs
+[switch]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/switch.rs
+[radio_group]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/radio_group.rs
+[select]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/select.rs
+[calendar]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/calendar.rs
+[list]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/list.rs
+[data_table]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/data_table.rs
+[tree]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/tree.rs
+[file_explorer]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/file_explorer.rs
+[extensions]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/basics/extensions.rs
+[tabs]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/tabs.rs
+[menu]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/menu.rs
+[command_palette]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/command_palette.rs
+[label]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/label.rs
+[code_viewer]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/code_viewer.rs
+[log_viewer]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/log_viewer.rs
+[diff_viewer]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/diff_viewer.rs
+[markdown_viewer]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/markdown_viewer.rs
+[progress]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/progress.rs
+[loading_indicator]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/loading_indicator.rs
+[divider]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/divider.rs
+[spacer]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/spacer.rs
+[flex]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/flex.rs
+[grid]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/grid.rs
+[stack]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/stack.rs
+[panel]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/panel.rs
+[dialog]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/dialog.rs
+[collapsible]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/collapsible.rs
+[overlay]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/overlay.rs
+[scroll]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/scroll.rs
+[scroll-source]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/layout/scroll.rs
+[split]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/split.rs
+[windows]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/windows.rs
+[canvas]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/canvas.rs
+[visual]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/motion/visual.rs
+[animated-source]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/widgets/motion/animated.rs
+[drag-source]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/widgets/layout/drag_region.rs
+[prelude-source]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/prelude.rs
+[widgets-source]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/widgets/mod.rs
+[layout-source]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/layout/mod.rs

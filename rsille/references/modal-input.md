@@ -1,7 +1,7 @@
 # Modal input: editing and browsing without double handling
 
 Use this pattern when a text editor shares keys with navigation or drawing
-commands. These APIs match rsille 3.1.0; verify the resolved version before
+commands. These APIs match rsille 3.3.1; verify the resolved version before
 adapting them. Here “modal” means edit/browse modes, not a modal popup.
 
 ## Choose the right input layer
@@ -42,7 +42,7 @@ of the input example. A real canvas can use `offset` to set its viewport.
   If that policy is required, use a consuming widget route with an explicit
   Press/Repeat/Release policy, and account for terminals without release support.
 
-Use this as `src/main.rs` in an application depending on `rsille = "3.1.0"`.
+Use this as `src/main.rs` in an application depending on `rsille = "3.3.1"`.
 Run normally for interaction, or with `cargo run -- --headless` for assertions.
 Escape exits through the default quit key.
 
@@ -187,6 +187,6 @@ tree and command set, not from ignoring messages after input has propagated.
 When extending this example, also replay paste, focus changes, and any custom
 Escape binding. Do not register the same navigation action in `on_input`.
 
-Sources: [App](https://github.com/nidhoggfgg/rsille/blob/main/src/tui/app.rs),
-[EventCtx](https://github.com/nidhoggfgg/rsille/blob/main/src/tui/widget.rs),
-[runtime routing](https://github.com/nidhoggfgg/rsille/blob/main/src/tui/runtime/core.rs).
+Sources: [App](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/app.rs),
+[EventCtx](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/widget.rs),
+[runtime routing](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/runtime/core.rs).

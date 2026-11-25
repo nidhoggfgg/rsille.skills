@@ -5,6 +5,6 @@ edition = "2021"
 publish = false
 
 [dependencies]
-rsille = "3.1.0"
+rsille = "3.3.1"
 
 [workspace]

@@ -1,6 +1,6 @@
 # Formula rendering with rsille-typst
 
-Use **rsille-typst 0.1.0** with **rsille 3.1.0** for rendered equations, plot
+Use **rsille-typst 0.1.0** with **rsille 3.3.1** for rendered equations, plot
 labels, or math previews. It is part of the rsille ecosystem, released as a
 separate crate so ordinary applications do not depend on Typst. It compiles
 Typst math in-process to an opaque RGB `RasterCanvas`; it is not a widget,
@@ -10,7 +10,7 @@ LaTeX converter, full-document renderer, or external CLI wrapper.
 
 ```toml
 [dependencies]
-rsille = "3.1.0"
+rsille = "3.3.1"
 rsille-typst = "0.1.0"
 # Optional source of fonts; alternatively supply your own font bytes.
 typst-assets = { version = "=0.13.1", features = ["fonts"] }
@@ -18,8 +18,8 @@ typst-assets = { version = "=0.13.1", features = ["fonts"] }
 
 The extension pins `typst` and `typst-render` to 0.13.1; match that version when
 using `typst-assets`. It defines no feature switches and enables rsille's default
-features, including `sixel`. Setting `default-features = false` on your direct
-rsille dependency does not undo this: Cargo features are additive.
+features. With rsille 3.3 this enables `raster` even if the application's
+direct dependency disables defaults, because Cargo unifies features.
 
 `MathRenderer::new(font_bytes, math_family)` loads supplied fonts once. There are
 no implicit fonts, system-font discovery, or runtime downloads. The selected
@@ -101,17 +101,14 @@ points. The canvas is opaque: choose a background matching the intended UI.
 Defaults are 18 pt, 2 pixels/pt, black on white. Typst creates a single block
 equation on an auto-sized zero-margin page; it does not crop to visible ink.
 
-Configure `.raster_output(...)` before `.update(...)` on `App`. Follow the
-[Sixel setup and capability contract](graphics.md#embed-an-rgb-raster-with-sixel)
-for fullscreen or inline output. Neither font loading nor formula compilation
-requires a terminal, but displaying the pixels requires a verified Sixel-capable
-terminal/multiplexer, measured cell pixels, and the appropriate erase behavior.
-There is no automatic character fallback; plain-text equations must be a
-separate application choice. Terminal Sixel output quantizes to RGB332, even
-though the rendered canvas retains RGB pixels.
+Configure the graphics backend before `.update(...)`. For fullscreen use
+`.raster_backend(RasterBackend::Auto)`. For inline output use the negotiated
+session and its `cell_pixels()` for layout. Kitty retains the formula's RGB
+colors and Sixel quantizes them to RGB332. Font loading and compilation can
+run entirely offscreen. See the [raster setup guide](graphics.md#configure-kitty-or-sixel-output).
 
 For lower-level integration, use `Chunk::raster` and `RasterOptions`. The
-[complete formula demo](https://github.com/nidhoggfgg/rsille/blob/main/packages/rsille-typst/examples/formula.rs)
+[complete formula demo](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-typst/examples/formula.rs)
 shows inline output, startup measurement/overrides, resize, and exit handling.
 
 ## Resource boundaries and untrusted formulas
@@ -149,6 +146,6 @@ real output. These are repository commands, not consumer-project commands.
 Typst is a substantial build dependency; on memory-constrained hosts use one
 build job and consider disabling development/test debug information.
 
-Sources: [extension README](https://github.com/nidhoggfgg/rsille/blob/main/packages/rsille-typst/README.md),
+Sources: [extension README](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-typst/README.md),
 [API](https://docs.rs/rsille-typst/0.1.0/rsille_typst/), and
-[implementation](https://github.com/nidhoggfgg/rsille/blob/main/packages/rsille-typst/src/lib.rs).
+[implementation](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-typst/src/lib.rs).

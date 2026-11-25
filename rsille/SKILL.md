@@ -1,12 +1,12 @@
 ---
 name: rsille
-description: Build, extend, debug, and test Rust terminal applications with the rsille framework, including widgets, layouts, keyboard and mouse input, background work, animation, Unicode Canvas graphics, RGB raster/Sixel output, and formula rendering with the rsille-typst extension. Use when the user asks to develop with rsille or the application already depends on rsille.
+description: Build, debug, test, or migrate Rust terminal applications using rsille or its component crates. Use for rsille widgets and input, Unicode Canvas, inline or fullscreen Kitty/Sixel graphics, and headless tests.
 ---
 
 # Develop with rsille
 
 Build applications against rsille's public Rust API. These instructions and the
-bundled starter target **rsille 3.1.0 (v3)**. Inspect the application's `Cargo.toml`
+bundled starter target **rsille 3.3.1 (v3)**. Inspect the application's `Cargo.toml`
 and lockfile first; preserve its dependency choices and verify differences when
 it uses another version.
 
@@ -16,23 +16,27 @@ it uses another version.
 | --- | --- |
 | Controls, forms, dashboards, editors, interactive tools | `rsille::tui::prelude::*` and `App` |
 | Unicode graphics embedded beside controls | TUI `canvas(...)` and its viewport |
-| Pixel graphics in a Sixel-capable terminal | `rsille::raster`, TUI `raster_canvas(...)`, and explicit `RasterOutput` |
+| Pixel graphics in a Kitty- or Sixel-capable terminal | `rsille::raster` and TUI `raster_canvas(...)` with a backend configured for the screen mode |
 | Rendered equations or formula labels | `rsille-typst` extension → `RasterCanvas` → `raster_canvas(...)` |
 | A drawing or custom whole-scene renderer | `rsille::canvas` and `rsille::render::Builder` |
 
-Depend on `rsille = "3.1.0"` and use its public modules: `rsille::tui` for
-applications and widgets, `rsille::render` for rendering, `rsille::canvas` for
-Unicode graphics, and `rsille::raster` for RGB pixels. Use these module paths
-when adapting repository example imports. The `sixel` feature is enabled by
-default; use `default-features = false` for Unicode-only output without the
-encoder. Add `features = ["syntax-highlighting"]` when Syntect is needed.
+### Dependencies and migration from 3.1/3.2
 
-Raster presentation requires explicit capabilities and measured physical pixels
-per terminal cell; it has no automatic character fallback. Cell-size probing
-does not detect Sixel support. Read the graphics reference before configuring
-terminal output. For equations, use **rsille-typst 0.1.0**, an independently
-released part of the rsille ecosystem, not a core feature or built-in widget.
-Add it only when needed; the core does not pull in Typst.
+Use `rsille = "3.3.1"` for the umbrella crate. Its existing public paths
+`rsille::render`, `rsille::canvas`, and `rsille::tui` re-export the component
+crates. Projects using one layer can depend on `rsille-render` (0.1.1),
+`rsille-canvas` (0.1.0), or `rsille-tui` (0.1.0) directly.
+
+- Remove the old Cargo features `sixel` and `kitty`. The default `raster`
+  feature provides both protocols, `rsille::raster::RasterCanvas`, and the
+  raster widget. With `default-features = false`, text and Unicode Canvas are
+  available. Enable `features = ["raster"]` for pixel APIs, even offscreen.
+- Remove `syntax-highlighting` and `CodeViewer::language`. Use
+  `code_viewer(source)` for plain code. For highlighting, add
+  `rsille-syntect = "0.1.0"` and supply styled lines as shown in the
+  [component catalog](references/components.md#content-and-feedback).
+- Add `rsille-typst = "0.1.0"` when rendering math. Reuse the resulting
+  canvas with the same raster widget as other images. See the [math guide](references/typst.md).
 
 ## Discover components before implementing UI
 
@@ -98,7 +102,8 @@ methods on the separate `rsille::render::Builder`.
 | Presentation | `.mode(Mode::Inline)` or `.mode(Mode::Fullscreen)` |
 | Fixed theme | `.with_theme(Theme::dark())` or `.with_theme(Theme::light())` |
 | Theme from state | `.with_theme_from(\|state\| ...)` returning `Theme` |
-| Raster output | `.raster_output(config)` with `RasterOutput`; see the [graphics reference](references/graphics.md) for required capabilities |
+| Fullscreen raster | `.raster_backend(RasterBackend::Auto)` or `.raster_session(session)` |
+| Inline raster | `.mode(Mode::Inline).inline_raster_session(session)` after startup negotiation. See the [graphics reference](references/graphics.md#configure-kitty-or-sixel-output). |
 | Quit key | `.with_quit_key(KeyCode::Char('q'))` |
 | Quit key with modifiers | `.with_quit_key_event(KeyEvent::new(KeyCode::Char('q'), KeyModifiers::CONTROL))` |
 | Explicit exit only | `.disable_quit_key()`; call `ctx.exit()` in update |
@@ -153,7 +158,7 @@ capture and `'static` requirement before assuming the method is missing.
   headless assertions and guidance on observation, handling, and consumption.
   Do not use `on_input` as an exclusive command handler; emitting a message there
   does not prevent the same key from reaching widgets or shortcuts.
-- For Unicode encodings, RGB raster/Sixel setup, cell-pixel measurement, coordinate
+- For Unicode encodings, Kitty/Sixel negotiation and raster overlays, cell-pixel measurement, coordinate
   systems, visual effects, and direct rendering, read [references/graphics.md](references/graphics.md).
 - For equations and mathematical labels, read [references/typst.md](references/typst.md)
   to render Typst math through `rsille-typst` and compose it with raster widgets.
@@ -176,7 +181,7 @@ paths and inspect state, focus, and rendered cells. Use `ManualClock` and
 `ManualExecutor` for scheduled work; see the application reference. Exercise
 relevant narrow layouts and Unicode data. When a TTY is available, also check
 the actual interaction and terminal restoration. Headless checks do not prove
-that a particular terminal supports Sixel, graphics erasure, key releases, colors, or glyph widths;
+that a particular terminal supports Kitty or Sixel, graphics erasure, key releases, colors, or glyph widths;
 report what was actually verified.
 
 ## Resolve unfamiliar APIs from source
@@ -185,25 +190,24 @@ The bundled material is sufficient to start without a framework checkout. For
 an unfamiliar widget or advanced behavior, inspect source matching the resolved
 dependency version (a local checkout, Cargo's downloaded sources, or the
 [upstream repository](https://github.com/nidhoggfgg/rsille)). Prefer actual
-signatures over guessing builder methods. Without a framework checkout, run
-`cargo metadata --format-version 1` in the consumer project, find the resolved
-`rsille` entry in `packages`, and use the parent of its `manifest_path` as the
-source root. The published crate includes `src/`; the example projects
-are available through the catalog's upstream links or a repository checkout.
+signatures over guessing builder methods. Run
+`cargo metadata --format-version 1` in the consumer project and use the
+`manifest_path` of the resolved component crate to locate its implementation.
+The umbrella crate's `src/lib.rs` contains the re-exports.
 
-Useful paths within the framework source:
+In the framework checkout, look under `packages/rsille-tui/src/` for
+`prelude.rs`, widgets, layouts and application lifecycle, and under
+`packages/rsille-render/src/raster/` for protocols and pixel storage.
+The [TUI example index](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/README.md)
+groups examples by feature. Run the workflow example from the repository root:
 
-- `src/tui/prelude.rs`: public names and imports.
-- `src/render/raster/`, `src/tui/widgets/display/raster_canvas.rs`: raster APIs.
-- `examples/sixel_windows.rs`: configured Sixel output and headless checks.
-- `packages/rsille-typst/`: formula extension API, documentation, and demo.
-- `src/tui/widgets/mod.rs`, `src/tui/layout/mod.rs`: available widgets and layouts.
-- `src/tui/app.rs`, `src/tui/effect.rs`, `src/tui/subscription.rs`: lifecycle and work.
-- `src/tui/widgets/`, `src/tui/layout/`: widget-specific builders and sizing.
-- `packages/tui/examples/README.md`: small examples indexed by feature.
-- `packages/tui/examples/basics/workflow.rs`: input, debounce, task, and exit.
-- `examples/lumen/`, `examples/orbit-files/`, `examples/minecraft/`: larger apps.
+```sh
+cargo run -p rsille-tui --example workflow -- --headless
+```
 
-In a framework checkout, `cargo run -p tui --example workflow -- --headless`
-runs the small workflow example; it is not a command for a consumer project.
-Standalone projects under `examples/` require their own `--manifest-path`.
+The separately released `rsille-playground` package builds the `rsille`
+executable. Run `cargo run -p rsille-playground -- --help` to find the
+`draw` (function plotter), `ai-babies`, `pet`, and `jellyfish` commands.
+Standalone apps such as `examples/lumen/` and `examples/minecraft/` have
+their own Cargo manifests. Use `cargo run --manifest-path examples/lumen/Cargo.toml`
+for that project.

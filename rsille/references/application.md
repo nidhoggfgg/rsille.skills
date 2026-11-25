@@ -1,8 +1,7 @@
 # Application development
 
-These contracts match rsille 3.1.0. Source links below use the upstream default
-branch; check the application's resolved rsille version before adopting a newer
-API. In a checkout, the linked paths also identify the local implementation.
+These contracts match rsille 3.3.1. The source links point to that release. Check the resolved
+component version when working with a different lockfile.
 
 ## Build the application around messages
 
@@ -37,7 +36,7 @@ explicit application action. To reserve Escape for navigation, configure a
 different `.with_quit_key(...)` or `.with_quit_key_event(...)`, or disable the
 built-in key and provide an explicit exit action.
 
-Source: [app.rs](https://github.com/nidhoggfgg/rsille/blob/main/src/tui/app.rs).
+Source: [app.rs](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/app.rs).
 
 ## Layout, controlled state, and identity
 
@@ -68,9 +67,9 @@ unkeyed layout wrappers change. Avoid keys derived from current list positions.
 For branches returning different concrete widgets, return
 `Box<dyn Widget<Msg>>` and use `.into_widget()` on each branch.
 
-Source: [widget.rs](https://github.com/nidhoggfgg/rsille/blob/main/src/tui/widget.rs),
-[text_input.rs](https://github.com/nidhoggfgg/rsille/blob/main/src/tui/widgets/controls/text_input.rs),
-[grid_track.rs](https://github.com/nidhoggfgg/rsille/blob/main/src/tui/layout/grid_track.rs).
+Source: [widget.rs](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/widget.rs),
+[text_input.rs](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/widgets/controls/text_input.rs),
+[grid_track.rs](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/layout/grid_track.rs).
 
 ## Background work and deterministic verification
 
@@ -163,10 +162,10 @@ Resize when those behaviors matter; direct message tests alone do not verify
 input routing. A real terminal smoke check is still needed for terminal protocol
 and font behavior.
 
-Sources: [effect.rs](https://github.com/nidhoggfgg/rsille/blob/main/src/tui/effect.rs),
-[subscription.rs](https://github.com/nidhoggfgg/rsille/blob/main/src/tui/subscription.rs),
-[workflow example](https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/basics/workflow.rs),
-[composition example](https://github.com/nidhoggfgg/rsille/blob/main/packages/tui/examples/basics/composition.rs).
+Sources: [effect.rs](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/effect.rs),
+[subscription.rs](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/subscription.rs),
+[workflow example](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/basics/workflow.rs),
+[composition example](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/basics/composition.rs).
 In applications, import TUI APIs through `rsille::tui`; adapt example imports accordingly.
 
 ## Input capabilities and diagnosis
@@ -200,5 +199,5 @@ precise releases; capability negotiation may fall back to it.
 | Letter shortcut never fires | Focused widgets may consume it; choose a suitable hotkey. |
 | Arrow/letter action fires twice | An `on_input` observer and widget/shortcut may both emit. |
 
-Source: [input.rs](https://github.com/nidhoggfgg/rsille/blob/main/src/render/input.rs)
-and [Minecraft input notes](https://github.com/nidhoggfgg/rsille/blob/main/examples/minecraft/README.md).
+Source: [input.rs](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-render/src/input.rs)
+and [Minecraft input notes](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/examples/minecraft/README.md).
