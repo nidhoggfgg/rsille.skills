@@ -1,12 +1,12 @@
 # Component and layout catalog
 
 Use this catalog **before implementing a UI feature** to find an existing rsille
-component. It covers the public widget and layout constructors in **rsille 3.3.1**,
+component. It covers the public widget and layout constructors in **rsille 3.4.3**,
 plus `VirtualList::new`. Import `rsille::tui::prelude::*` for the constructors below.
 Names in constructor arguments describe the required input; they are not literal
 variables supplied by the framework. Add `::<Msg>` when message inference needs help.
 
-The linked examples and source files are from the upstream `v3.3.1` tag. For exact
+The linked examples and source files are from the upstream `v3.4.3` tag. For exact
 method signatures, consult the source matching the application's resolved rsille
 version. In applications, import TUI APIs through `rsille::tui`; adapt example
 imports accordingly. This catalog remains usable when installed without a
@@ -108,6 +108,9 @@ an `Arc<[Line<'static>]>` field. In the view, pass a cheap clone to
 language name or file extension and uses plain text for unknown languages.
 
 ## Containers and layout
+
+For a popup inside the application's widget tree, use the containers below.
+For a panel that stays above a live child shell, use a [shell overlay](shell-overlay.md).
 
 Sizes, padding, gaps, and offsets are terminal cells. Containers accept children
 with `.child(...)` unless the entry point below explicitly takes a base/child.
@@ -266,46 +269,46 @@ text data rather than mounted UI. Public names are listed in
 [prelude.rs][prelude-source], [widgets/mod.rs][widgets-source], and
 [layout/mod.rs][layout-source].
 
-[button]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/button.rs
-[text_input]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/text_input.rs
-[textarea]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/textarea.rs
-[checkbox]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/checkbox.rs
-[switch]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/switch.rs
-[radio_group]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/radio_group.rs
-[select]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/select.rs
-[calendar]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/calendar.rs
-[list]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/list.rs
-[data_table]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/data_table.rs
-[tree]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/tree.rs
-[file_explorer]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/file_explorer.rs
-[extensions]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/basics/extensions.rs
-[tabs]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/tabs.rs
-[menu]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/menu.rs
-[command_palette]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/command_palette.rs
-[label]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/label.rs
-[code_viewer]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/code_viewer.rs
-[log_viewer]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/log_viewer.rs
-[diff_viewer]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/diff_viewer.rs
-[markdown_viewer]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/markdown_viewer.rs
-[progress]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/progress.rs
-[loading_indicator]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/loading_indicator.rs
-[divider]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/divider.rs
-[spacer]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/spacer.rs
-[flex]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/flex.rs
-[grid]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/grid.rs
-[stack]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/stack.rs
-[panel]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/panel.rs
-[dialog]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/dialog.rs
-[collapsible]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/collapsible.rs
-[overlay]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/overlay.rs
-[scroll]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/scroll.rs
-[scroll-source]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/layout/scroll.rs
-[split]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/split.rs
-[windows]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/layout/windows.rs
-[canvas]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/widgets/canvas.rs
-[visual]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/motion/visual.rs
-[animated-source]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/widgets/motion/animated.rs
-[drag-source]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/widgets/layout/drag_region.rs
-[prelude-source]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/prelude.rs
-[widgets-source]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/widgets/mod.rs
-[layout-source]: https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/src/layout/mod.rs
+[button]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/button.rs
+[text_input]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/text_input.rs
+[textarea]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/textarea.rs
+[checkbox]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/checkbox.rs
+[switch]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/switch.rs
+[radio_group]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/radio_group.rs
+[select]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/select.rs
+[calendar]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/calendar.rs
+[list]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/list.rs
+[data_table]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/data_table.rs
+[tree]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/tree.rs
+[file_explorer]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/file_explorer.rs
+[extensions]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/basics/extensions.rs
+[tabs]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/tabs.rs
+[menu]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/menu.rs
+[command_palette]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/command_palette.rs
+[label]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/label.rs
+[code_viewer]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/code_viewer.rs
+[log_viewer]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/log_viewer.rs
+[diff_viewer]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/diff_viewer.rs
+[markdown_viewer]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/markdown_viewer.rs
+[progress]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/progress.rs
+[loading_indicator]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/loading_indicator.rs
+[divider]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/divider.rs
+[spacer]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/spacer.rs
+[flex]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/layout/flex.rs
+[grid]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/layout/grid.rs
+[stack]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/layout/stack.rs
+[panel]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/panel.rs
+[dialog]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/dialog.rs
+[collapsible]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/collapsible.rs
+[overlay]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/layout/overlay.rs
+[scroll]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/layout/scroll.rs
+[scroll-source]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/src/layout/scroll.rs
+[split]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/layout/split.rs
+[windows]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/layout/windows.rs
+[canvas]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/widgets/canvas.rs
+[visual]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/motion/visual.rs
+[animated-source]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/src/widgets/motion/animated.rs
+[drag-source]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/src/widgets/layout/drag_region.rs
+[prelude-source]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/src/prelude.rs
+[widgets-source]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/src/widgets/mod.rs
+[layout-source]: https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/src/layout/mod.rs

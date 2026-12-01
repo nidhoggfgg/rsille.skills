@@ -1,6 +1,6 @@
 # Formula rendering with rsille-typst
 
-Use **rsille-typst 0.1.0** with **rsille 3.3.1** for rendered equations, plot
+Use **rsille-typst 0.1.1** with **rsille 3.4.3** for rendered equations, plot
 labels, or math previews. It is part of the rsille ecosystem, released as a
 separate crate so ordinary applications do not depend on Typst. It compiles
 Typst math in-process to an opaque RGB `RasterCanvas`; it is not a widget,
@@ -10,15 +10,15 @@ LaTeX converter, full-document renderer, or external CLI wrapper.
 
 ```toml
 [dependencies]
-rsille = "3.3.1"
-rsille-typst = "0.1.0"
+rsille = "3.4.3"
+rsille-typst = "0.1.1"
 # Optional source of fonts; alternatively supply your own font bytes.
 typst-assets = { version = "=0.13.1", features = ["fonts"] }
 ```
 
 The extension pins `typst` and `typst-render` to 0.13.1; match that version when
 using `typst-assets`. It defines no feature switches and enables rsille's default
-features. With rsille 3.3 this enables `raster` even if the application's
+features. With rsille 3.4 this enables `raster` even if the application's
 direct dependency disables defaults, because Cargo unifies features.
 
 `MathRenderer::new(font_bytes, math_family)` loads supplied fonts once. There are
@@ -108,7 +108,7 @@ colors and Sixel quantizes them to RGB332. Font loading and compilation can
 run entirely offscreen. See the [raster setup guide](graphics.md#configure-kitty-or-sixel-output).
 
 For lower-level integration, use `Chunk::raster` and `RasterOptions`. The
-[complete formula demo](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-typst/examples/formula.rs)
+[complete formula demo](https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-typst/examples/formula.rs)
 shows inline output, startup measurement/overrides, resize, and exit handling.
 
 ## Resource boundaries and untrusted formulas
@@ -146,6 +146,6 @@ real output. These are repository commands, not consumer-project commands.
 Typst is a substantial build dependency; on memory-constrained hosts use one
 build job and consider disabling development/test debug information.
 
-Sources: [extension README](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-typst/README.md),
-[API](https://docs.rs/rsille-typst/0.1.0/rsille_typst/), and
-[implementation](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-typst/src/lib.rs).
+Sources: [extension README](https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-typst/README.md),
+[API](https://docs.rs/rsille-typst/0.1.1/rsille_typst/), and
+[implementation](https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-typst/src/lib.rs).

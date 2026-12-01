@@ -1,11 +1,11 @@
 ---
 name: rsille
-description: Build and test Rust terminal applications and graphics with rsille. Use for TUI widgets and input, standalone Unicode Canvas and RasterCanvas drawing, and direct rendering with rsille-render.
+description: Build and test Rust terminal applications and graphics with rsille. Use for TUI widgets and input, Unicode Canvas and RasterCanvas drawing, direct rendering with rsille-render, or interactive overlays on a live shell.
 ---
 
 # Develop with rsille
 
-Use `rsille = "3.3.1"` for the current public API. In an existing project,
+Use `rsille = "3.4.3"` for the current public API. In an existing project,
 check `Cargo.lock` for the resolved component versions.
 
 ## Choose the entry point
@@ -13,6 +13,7 @@ check `Cargo.lock` for the resolved component versions.
 | Task | Public API |
 | --- | --- |
 | Controls, layout, focus, and input | `rsille::tui::prelude::*` and `App` |
+| Float a widget or graphic over a running shell or child program | Enable the `overlay` feature and use `rsille::overlay::Session`. See the [shell overlay guide](references/shell-overlay.md). |
 | Draw Unicode graphics | `rsille::canvas::Canvas` works standalone. Use the `canvas(...)` widget to embed a drawing in a TUI. |
 | Draw RGB pixels | `rsille::raster::RasterCanvas` works offscreen or with the renderer. Use `raster_canvas(...)` to embed it in a TUI. |
 | Paint terminal cells or run a custom scene without widgets | `rsille::render` provides `Buffer`, `Chunk`, `Draw`, and `Builder`. |
@@ -186,7 +187,7 @@ The umbrella crate's `src/lib.rs` contains the re-exports.
 In the framework checkout, look under `packages/rsille-tui/src/` for
 `prelude.rs`, widgets, layouts and application lifecycle, and under
 `packages/rsille-render/src/raster/` for protocols and pixel storage.
-The [TUI example index](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/packages/rsille-tui/examples/README.md)
+The [TUI example index](https://github.com/nidhoggfgg/rsille/blob/v3.4.3/packages/rsille-tui/examples/README.md)
 groups examples by feature. Run the workflow example from the repository root:
 
 ```sh

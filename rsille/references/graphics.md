@@ -75,7 +75,8 @@ units. Do not replace the supplied surface with a canvas of a different encoding
 
 Select the screen mode before installing the update and view callbacks.
 Negotiation reads replies from the controlling terminal on Unix (including
-macOS and WSL). It must finish before the first input reader in the process.
+macOS and WSL) or the native Windows console. It must finish before the first
+input reader in the process.
 If the app will run multiple sessions, negotiate before the first one, including
 a text-only session. Reuse a session only for the same terminal, mode and cell size.
 
@@ -88,8 +89,8 @@ a text-only session. Reuse a session only for the same terminal, mode and cell s
   Auto prefers Kitty and falls back to advertised Sixel. If neither is
   available, negotiation returns an error.
 
-On native Windows or with a custom writer, a host with verified capabilities
-and measured cell pixels can pass a `RasterSession` to `.raster_session(...)`
+For a custom writer, a host with verified capabilities and measured cell
+pixels can pass a `RasterSession` to `.raster_session(...)`
 or an `InlineRasterSession` to `.inline_raster_session(...)`. The last raster
 setting on the builder wins. The explicit `.raster_output(RasterOutput { ... })`
 path is also available for Sixel hosts. Its `RasterCapabilities` requires
@@ -112,9 +113,9 @@ terminal. Inline output can reserve extra rows for that padding.
   1..=1024 on each axis and area at most 65,536 pixels per character cell.
 - `CellPixels::resolve(None)` calls `probe` with a 500 ms query timeout.
   `CellPixels::probe(timeout)` first tries OS window metrics; invalid/unavailable
-  metrics trigger a `CSI 16 t` query on Unix/WSL. The reply
-  `CSI 6 ; height ; width t` already gives pixels per cell. Native Windows has no
-  automatic discovery implementation; provide measured dimensions there.
+  metrics trigger a `CSI 16 t` query on Unix and native Windows. The reply
+  `CSI 6 ; height ; width t` gives pixels per cell. If the terminal cannot
+  report them, supply measured dimensions.
 - Probe **before any input reader**, including external Crossterm readers. The
   query requires stdin/stdout on the controlling terminal, may consume unrelated
   input, and late replies may reach the next reader. Managed rsille input having
@@ -215,8 +216,9 @@ owns terminal modes, including the alternate screen for a fullscreen session.
 For a host that writes Kitty output itself, keep one
 `rsille::raster::output::KittyImage` per image. Position the cursor and call
 `draw_offset` with RGBA pixels and an offset within that cell. To move the
-uploaded image, position the cursor and call `place_offset`. Flush the output
-and call `delete` during cleanup.
+uploaded image, position the cursor and call `place_offset`. Use
+`place_sized` to place the same upload at a new size in terminal cells.
+Flush the output and call `delete` during cleanup.
 
 Use `Runtime::step` and `frame()` to inspect layout, raster layers and input
 without a terminal. Text cells carry placeholders for replacement images.
@@ -289,4 +291,4 @@ canvases, protocol negotiation, Kitty placements and Sixel presentation.
 The embedded widgets live under `packages/rsille-tui/src/widgets/display/`.
 Standalone Unicode canvas primitives and encodings live under
 `packages/rsille-canvas/src/`. For a complete drawing example with a choice
-of terminal backends, see the [canvas demo](https://github.com/nidhoggfgg/rsille/blob/v3.3.1/examples/canvas/README.md).
+of terminal backends, see the [canvas demo](https://github.com/nidhoggfgg/rsille/blob/v3.4.3/examples/canvas/README.md).
